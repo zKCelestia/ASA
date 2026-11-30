@@ -36,5 +36,12 @@ jobs:
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "mkdir -p ~/garapan/garapan-vps/polyester"
           scp $SCP_OPTS /tmp/polyester-api-key.json "$VPS_USER@$VPS_HOST:~/garapan/garapan-vps/polyester/polyester-api-key.json"
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "chmod 600 ~/garapan/garapan-vps/polyester/polyester-api-key.json"
+          # Deliver the vault archive passphrase (secret, transient) to the VPS
+          printf '%s' "${{ secrets.VAULT_ARCHIVE_PASSPHRASE }}" > /tmp/vault-pass.txt
+          chmod 600 /tmp/vault-pass.txt
+          scp $SCP_OPTS /tmp/vault-pass.txt "$VPS_USER@$VPS_HOST:/tmp/vault-pass.txt"
+          ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "chmod 600 /tmp/vault-pass.txt"
           # Run the requested command
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "$VPS_CMD"
+          # Cleanup: remove the transient passphrase file from the VPS
+          ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "rm -f /tmp/vault-pass.txt" || true
