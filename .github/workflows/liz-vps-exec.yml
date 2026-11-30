@@ -27,7 +27,7 @@ jobs:
           VPS_PORT="${{ secrets.LIZ_VPS_PORT }}"
           SSH_OPTS="-i $HOME/.ssh/liz_vps -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -p $VPS_PORT"
           # Ensure the VPS has the garapan deploy key + ssh config (for git clone/pull)
-          scp $SSH_OPTS "$HOME/.ssh/garapan_deploy" "$VPS_USER@$VPS_HOST:$HOME/.ssh/garapan_deploy"
+          scp $SSH_OPTS "$HOME/.ssh/garapan_deploy" "$VPS_USER@$VPS_HOST:~/.ssh/garapan_deploy"
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "chmod 600 ~/.ssh/garapan_deploy; printf 'Host github-garapan\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/garapan_deploy\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n' > ~/.ssh/config; chmod 600 ~/.ssh/config"
           # Deliver the Polyester API key (secret, never in logs) to the VPS garapan dir
           printf '%s' "${{ secrets.POLYESTER_API_KEY_B64 }}" | base64 -d > /tmp/polyester-api-key.json
