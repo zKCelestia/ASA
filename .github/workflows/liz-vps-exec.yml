@@ -18,7 +18,7 @@ jobs:
         run: |
           set -e
           mkdir -p ~/.ssh
-          printf '%s' "${{ secrets.LIZ_VPS_KEY }}" > ~/.ssh/liz_vps
+          printf '%s' "${{ secrets.LIZ_VPS_KEY_B64 }}" | base64 -d > ~/.ssh/liz_vps
           chmod 600 ~/.ssh/liz_vps
           ssh -i ~/.ssh/liz_vps \
             -o StrictHostKeyChecking=no \
