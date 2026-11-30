@@ -26,18 +26,15 @@ jobs:
           VPS_USER="${{ secrets.LIZ_VPS_USER }}"
           VPS_PORT="${{ secrets.LIZ_VPS_PORT }}"
           SSH_OPTS="-i $HOME/.ssh/liz_vps -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -p $VPS_PORT"
-          echo "DEBUG HOME=$HOME"
-          ls -la "$HOME/.ssh/" 2>&1
-          echo "DEBUG liz_vps bytes:"; wc -c "$HOME/.ssh/liz_vps" 2>&1
-          echo "DEBUG garapan_deploy bytes:"; wc -c "$HOME/.ssh/garapan_deploy" 2>&1
+          SCP_OPTS="-i $HOME/.ssh/liz_vps -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -P $VPS_PORT"
           # Ensure the VPS has the garapan deploy key + ssh config (for git clone/pull)
-          scp $SSH_OPTS "$HOME/.ssh/garapan_deploy" "$VPS_USER@$VPS_HOST:~/.ssh/garapan_deploy"
+          scp $SCP_OPTS "$HOME/.ssh/garapan_deploy" "$VPS_USER@$VPS_HOST:~/.ssh/garapan_deploy"
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "chmod 600 ~/.ssh/garapan_deploy; printf 'Host github-garapan\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/garapan_deploy\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n' > ~/.ssh/config; chmod 600 ~/.ssh/config"
           # Deliver the Polyester API key (secret, never in logs) to the VPS garapan dir
           printf '%s' "${{ secrets.POLYESTER_API_KEY_B64 }}" | base64 -d > /tmp/polyester-api-key.json
           chmod 600 /tmp/polyester-api-key.json
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "mkdir -p ~/garapan/garapan-vps/polyester"
-          scp $SSH_OPTS /tmp/polyester-api-key.json "$VPS_USER@$VPS_HOST:~/garapan/garapan-vps/polyester/polyester-api-key.json"
+          scp $SCP_OPTS /tmp/polyester-api-key.json "$VPS_USER@$VPS_HOST:~/garapan/garapan-vps/polyester/polyester-api-key.json"
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "chmod 600 ~/garapan/garapan-vps/polyester/polyester-api-key.json"
           # Run the requested command
           ssh $SSH_OPTS "$VPS_USER@$VPS_HOST" "$VPS_CMD"
